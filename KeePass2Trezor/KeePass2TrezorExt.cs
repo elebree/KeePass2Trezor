@@ -103,14 +103,15 @@ namespace KeePass2Trezor
 
         private void MainWindow_FileSavingPre(object sender, FileSavingEventArgs e)
         {
-            bool trezorKeyProvider = e.Database.MasterKey.UserKeys.Any(k => (k is KcpCustomKey) && (k as KcpCustomKey).Name == TrezorKeyProvider.ProviderName);
-            if (trezorKeyProvider)
+            var trezorKey = TrezorKeyProvider.FindTrezorKey(e.Database.MasterKey);
+            if (trezorKey != null)
             {
-                // Add key ID to Public custom data (unencrypted) of the database.
-                var keyId = TrezorKeysCache.Instance.Get(e.Database.IOConnectionInfo);
+                // Add key ID to Public custom data (unencrypted) of the database, but only the ID of the key
+                // the database is saved with. If that key was not created in this session, keep the ID that
+                // was read from the file: writing any other ID makes the database impossible to open.
+                var keyId = TrezorKeysCache.Instance.Get(trezorKey.KeyData);
                 if (keyId != null)
                 {
-                    // Update trezor keyID if cached a new value for the connection
                     e.Database.PublicCustomData.SetByteArray(TrezorKeysCache.TrezorPropertyKey, keyId);
                 }
             }
