@@ -61,6 +61,62 @@ namespace KeePass2Trezor.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Auto-type cannot use passwords protected with the Trezor on this system. Copy the password instead..
+        /// </summary>
+        internal static string AutoTypeNotSupported {
+            get {
+                return ResourceManager.GetString("AutoTypeNotSupported", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to &amp;Cancel Save.
+        /// </summary>
+        internal static string ButtonCancelSave {
+            get {
+                return ResourceManager.GetString("ButtonCancelSave", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Close.
+        /// </summary>
+        internal static string ButtonClose {
+            get {
+                return ResourceManager.GetString("ButtonClose", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to &amp;Retry.
+        /// </summary>
+        internal static string ButtonRetry {
+            get {
+                return ResourceManager.GetString("ButtonRetry", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to &amp;Save Anyway.
+        /// </summary>
+        internal static string ButtonSaveAnyway {
+            get {
+                return ResourceManager.GetString("ButtonSaveAnyway", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Protect the passwords of {0} entries with the Trezor?
+        ///
+        ///Every use of a protected password then needs the Trezor and a confirmation on it. Passwords in older copies and backups of the database stay readable without the Trezor..
+        /// </summary>
+        internal static string ConfirmProtectGroup {
+            get {
+                return ResourceManager.GetString("ConfirmProtectGroup", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Confirm on your Trezor.
         /// </summary>
         internal static string ConfirmTrezorCaption {
@@ -86,6 +142,15 @@ namespace KeePass2Trezor.Properties {
         internal static string ConfirmTrezorMessage {
             get {
                 return ResourceManager.GetString("ConfirmTrezorMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Remove protection from {0} entries? Each one needs a confirmation on the Trezor..
+        /// </summary>
+        internal static string ConfirmUnprotectMany {
+            get {
+                return ResourceManager.GetString("ConfirmUnprotectMany", resourceCulture);
             }
         }
         
@@ -117,6 +182,80 @@ namespace KeePass2Trezor.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Confirm on your Trezor. It shows:
+        ///
+        ///{0}.
+        /// </summary>
+        internal static string DecryptConfirmMessage {
+            get {
+                return ResourceManager.GetString("DecryptConfirmMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Trezor: Decrypt Password.
+        /// </summary>
+        internal static string DecryptWindowTitle {
+            get {
+                return ResourceManager.GetString("DecryptWindowTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Encrypting passwords with your Trezor.
+        /// </summary>
+        internal static string EncryptDescription {
+            get {
+                return ResourceManager.GetString("EncryptDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Trezor: Protect Passwords.
+        /// </summary>
+        internal static string EncryptWindowTitle {
+            get {
+                return ResourceManager.GetString("EncryptWindowTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Entry: {0}.
+        /// </summary>
+        internal static string EntryDescription {
+            get {
+                return ResourceManager.GetString("EntryDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The password could not be decrypted. It was protected with a different Trezor or recovery seed, or the stored data is damaged..
+        /// </summary>
+        internal static string ExceptionDecryptFailed {
+            get {
+                return ResourceManager.GetString("ExceptionDecryptFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The Trezor was disconnected..
+        /// </summary>
+        internal static string ExceptionDeviceDisconnected {
+            get {
+                return ResourceManager.GetString("ExceptionDeviceDisconnected", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The protected password is damaged and cannot be decrypted..
+        /// </summary>
+        internal static string ExceptionInvalidPayload {
+            get {
+                return ResourceManager.GetString("ExceptionInvalidPayload", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Invalid Trezor master key version. You may need a newer version of the Trezor Key Provider Plugin..
         /// </summary>
         internal static string ExceptionInvalidTrezorMasterKeyVersion {
@@ -124,7 +263,25 @@ namespace KeePass2Trezor.Properties {
                 return ResourceManager.GetString("ExceptionInvalidTrezorMasterKeyVersion", resourceCulture);
             }
         }
-
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No Trezor is connected..
+        /// </summary>
+        internal static string ExceptionNoDevice {
+            get {
+                return ResourceManager.GetString("ExceptionNoDevice", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The password was protected by a newer version of the Trezor Key Provider Plugin. Update the plugin to use it..
+        /// </summary>
+        internal static string ExceptionUnsupportedPayload {
+            get {
+                return ResourceManager.GetString("ExceptionUnsupportedPayload", resourceCulture);
+            }
+        }
+        
         /// <summary>
         ///   Looks up a localized string similar to This Trezor device uses the Trezor Host Protocol (THP), which this version of the Trezor Key Provider Plugin does not support yet.
         ///
@@ -135,13 +292,166 @@ namespace KeePass2Trezor.Properties {
                 return ResourceManager.GetString("ExceptionUnsupportedProtocol", resourceCulture);
             }
         }
-
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Protect All Passwords with Trezor.
+        /// </summary>
+        internal static string MenuProtectGroup {
+            get {
+                return ResourceManager.GetString("MenuProtectGroup", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to &amp;Protect Password.
+        /// </summary>
+        internal static string MenuProtectPassword {
+            get {
+                return ResourceManager.GetString("MenuProtectPassword", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to &amp;Update Prompt on Device.
+        /// </summary>
+        internal static string MenuRekey {
+            get {
+                return ResourceManager.GetString("MenuRekey", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Re&amp;move Protection.
+        /// </summary>
+        internal static string MenuRemoveProtection {
+            get {
+                return ResourceManager.GetString("MenuRemoveProtection", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to &amp;Reveal Password....
+        /// </summary>
+        internal static string MenuRevealPassword {
+            get {
+                return ResourceManager.GetString("MenuRevealPassword", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Trezor.
+        /// </summary>
+        internal static string MenuTrezor {
+            get {
+                return ResourceManager.GetString("MenuTrezor", resourceCulture);
+            }
+        }
+        
         /// <summary>
         ///   Looks up a localized string similar to Operation confirmed.
         /// </summary>
         internal static string OperationConfirmedMessage {
             get {
                 return ResourceManager.GetString("OperationConfirmedMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Encrypting passwords.
+        /// </summary>
+        internal static string ProgressCaption {
+            get {
+                return ResourceManager.GetString("ProgressCaption", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Entry {0} of {1}: {2}.
+        /// </summary>
+        internal static string ProgressStatus {
+            get {
+                return ResourceManager.GetString("ProgressStatus", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to There are no passwords to protect in this group..
+        /// </summary>
+        internal static string ResultNothingToDo {
+            get {
+                return ResourceManager.GetString("ResultNothingToDo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} passwords are protected with the Trezor..
+        /// </summary>
+        internal static string ResultProtected {
+            get {
+                return ResourceManager.GetString("ResultProtected", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Prompt updated for {0} entries..
+        /// </summary>
+        internal static string ResultRekeyed {
+            get {
+                return ResourceManager.GetString("ResultRekeyed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The prompts already match the titles and user names..
+        /// </summary>
+        internal static string ResultRekeyUnchanged {
+            get {
+                return ResourceManager.GetString("ResultRekeyUnchanged", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} entries were skipped because their password is a field reference. Protect the entry the reference points to instead..
+        /// </summary>
+        internal static string ResultSkippedReferences {
+            get {
+                return ResourceManager.GetString("ResultSkippedReferences", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Protection removed from {0} entries..
+        /// </summary>
+        internal static string ResultUnprotected {
+            get {
+                return ResourceManager.GetString("ResultUnprotected", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Decrypted password.
+        /// </summary>
+        internal static string RevealCaption {
+            get {
+                return ResourceManager.GetString("RevealCaption", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to &amp;Show password.
+        /// </summary>
+        internal static string RevealShow {
+            get {
+                return ResourceManager.GetString("RevealShow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The Trezor is busy with another request..
+        /// </summary>
+        internal static string SaveDeviceBusy {
+            get {
+                return ResourceManager.GetString("SaveDeviceBusy", resourceCulture);
             }
         }
         
@@ -178,6 +488,26 @@ namespace KeePass2Trezor.Properties {
         internal static string TrezorWorkingMessage {
             get {
                 return ResourceManager.GetString("TrezorWorkingMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Passwords not encrypted.
+        /// </summary>
+        internal static string UnsavedCaption {
+            get {
+                return ResourceManager.GetString("UnsavedCaption", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} protected passwords are plain text and could not be encrypted. Connect and unlock your Trezor, then click Retry.
+        ///
+        ///Save Anyway writes them to the file unencrypted; they are encrypted at the next save with the Trezor..
+        /// </summary>
+        internal static string UnsavedMessage {
+            get {
+                return ResourceManager.GetString("UnsavedMessage", resourceCulture);
             }
         }
     }

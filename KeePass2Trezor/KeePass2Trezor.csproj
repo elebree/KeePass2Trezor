@@ -112,6 +112,22 @@
       <DependentUpon>TrezorPinPromptForm.cs</DependentUpon>
     </Compile>
     <Compile Include="Device\TrezorDevice.cs" />
+    <Compile Include="Device\TrezorSession.cs" />
+    <Compile Include="Forms\PluginDialog.cs" />
+    <Compile Include="Forms\ProgressForm.cs" />
+    <Compile Include="Forms\RevealForm.cs" />
+    <Compile Include="Forms\TrezorRequestRunner.cs" />
+    <Compile Include="Forms\UnprotectedSaveForm.cs" />
+    <Compile Include="PerEntry\CallerCheck.cs" />
+    <Compile Include="PerEntry\DeviceKeyWrapper.cs" />
+    <Compile Include="PerEntry\EntryProtection.cs" />
+    <Compile Include="PerEntry\ForegroundWindow.cs" />
+    <Compile Include="PerEntry\PayloadCipher.cs" />
+    <Compile Include="PerEntry\PlaceholderHandler.cs" />
+    <Compile Include="PerEntry\PromptBuilder.cs" />
+    <Compile Include="PerEntry\ProtectionController.cs" />
+    <Compile Include="PerEntry\ProtectionWorker.cs" />
+    <Compile Include="PerEntry\TrezorPayload.cs" />
     <Compile Include="TrezorKeyProvider.cs" />
     <Compile Include="KeePass2TrezorExt.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />

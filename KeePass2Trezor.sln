@@ -10,6 +10,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KeePass2Trezor", "KeePass2T
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Trezor.Net", "Trezor.Net\src\Trezor.Net\Trezor.Net.csproj", "{DA8D9457-C8B1-4E20-9EB1-A294151DDA60}"
 EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "KeePass2Trezor.Tests", "KeePass2Trezor.Tests\KeePass2Trezor.Tests.csproj", "{0BDE0F5E-0CF3-4F43-A486-1C849502D618}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -24,6 +26,10 @@ Global
 		{DA8D9457-C8B1-4E20-9EB1-A294151DDA60}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{DA8D9457-C8B1-4E20-9EB1-A294151DDA60}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{DA8D9457-C8B1-4E20-9EB1-A294151DDA60}.Release|Any CPU.Build.0 = Release|Any CPU
+		{0BDE0F5E-0CF3-4F43-A486-1C849502D618}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{0BDE0F5E-0CF3-4F43-A486-1C849502D618}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{0BDE0F5E-0CF3-4F43-A486-1C849502D618}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{0BDE0F5E-0CF3-4F43-A486-1C849502D618}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

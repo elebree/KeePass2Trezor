@@ -12,7 +12,6 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
-using System.Threading.Tasks;
 using System.Windows.Forms;
 using Trezor.Net;
 
@@ -21,37 +20,10 @@ namespace KeePass2Trezor
     public sealed class TrezorKeyProvider : KeyProvider
     {
         private readonly Func<Form, DialogResult> _showDialogAndDestroyHandler;
-        private Form _dlg = null;
-
-        private DialogResult ShowTrezorInfoDialog(string title, string caption, string description, string message)
-        {
-            using (var dlg = new TrezorConnectForm(title, caption, description, message))
-            {
-                return _showDialogAndDestroyHandler(dlg);
-            }
-        }
-        private DialogResult ShowDialogAndDestroy(Form form)
-        {
-            _dlg = form;
-            var result = UIUtil.ShowDialogAndDestroy(form);
-            _dlg = null;
-            return result;
-        }
-
-        private void CloseCurrentDialog(DialogResult result = DialogResult.Retry)
-        {
-            if (_dlg != null && _dlg.Created)
-                _dlg.Invoke((MethodInvoker)delegate
-                {
-                    // close the form on the forms thread
-                    _dlg.DialogResult = result;
-                    _dlg.Close();
-                });
-        }
 
         public TrezorKeyProvider()
         {
-            _showDialogAndDestroyHandler = ShowDialogAndDestroy;
+            _showDialogAndDestroyHandler = UIUtil.ShowDialogAndDestroy;
         }
 
         public TrezorKeyProvider(Func<Form, DialogResult> ShowDialogAndDestroy)
@@ -262,115 +234,26 @@ namespace KeePass2Trezor
                 }
             }
 
-            IKeyProviderDevice device = null;
-            Task<byte[]> task = null;
+            string databasePath = ctx.DatabasePath;
+            string databaseName = UrlUtil.GetFileName(databasePath);
+            string windowTitle = KPRes.OpenDatabase + ((!string.IsNullOrEmpty(databaseName)) ? " - " + databaseName : "");
 
-            try
+            // The request text is part of the key derivation: changing it changes every derived master key.
+            var request = string.Format("Unlock encrypted KeePass storage{0}?", keyId != null ? " " + KeyToString(keyId) : "");
+            var texts = new RequestTexts
             {
-                device = new TrezorDevice(null);
-                device.OnChangeState += (Object sender, KeyDeviceStateEvent stateEvent) =>
-                {
-                    var state = stateEvent.State;
-                    //if (state == TrezorDevice.TrezorState.Connected)
-                    {
-                        CloseCurrentDialog();
-                    }
-                };
+                WindowTitle = windowTitle,
+                Description = databasePath,
+                ConfirmMessage = Resources.ConfirmTrezorMessage + (keyId != null ? string.Format(Resources.ConfirmTrezorKeyID, KeyToString(keyId)) : "")
+            };
 
-                string databasePath = ctx.DatabasePath;
-                string databaseName = UrlUtil.GetFileName(databasePath);
-                string windowTitle = KPRes.OpenDatabase + ((!string.IsNullOrEmpty(databaseName)) ? " - " + databaseName : "");
-
-                byte[] secret;
-                var startTime = DateTime.Now;
-                var request = string.Format("Unlock encrypted KeePass storage{0}?", keyId != null ? " " + KeyToString(keyId) : "");
-                task = device.GetKeyByRequest(request);
-                {
-                    while (!task.IsCompleted)
-                    {
-                        if (device.State == KeyDeviceState.Disconnected)
-                        {
-                            if (DialogResult.Cancel == ShowTrezorInfoDialog(
-                                windowTitle,
-                                Resources.ConnectTrezorCaption,
-                                databasePath,
-                                Resources.ConnectTrezorMessage))
-                            {
-                                return null;
-                            }
-                        }
-                        else if (device.State == KeyDeviceState.Connected)
-                        {
-                            if (DialogResult.Cancel == ShowTrezorInfoDialog(
-                                windowTitle,
-                                Resources.ConnectedTrezorCaption,
-                                databasePath,
-                                device.StateMessage))
-                            {
-                                return null;
-                            }
-                        }
-                        else if (device.State == KeyDeviceState.WaitConfirmation)
-                        {
-                            if (DialogResult.Cancel == ShowTrezorInfoDialog(
-                                windowTitle,
-                                Resources.ConfirmTrezorCaption,
-                                databasePath,
-                                Resources.ConfirmTrezorMessage + (keyId != null ? string.Format(Resources.ConfirmTrezorKeyID, KeyToString(keyId)) : "")))
-                            {
-                                return null;
-                            }
-                        }
-                        else if (device.State == KeyDeviceState.Processing)
-                        {
-                            if (DialogResult.Cancel == ShowTrezorInfoDialog(
-                                windowTitle,
-                                Resources.TrezorWorkingCaption,
-                                databasePath,
-                                Resources.TrezorWorkingMessage))
-                                return null;
-                        }
-                        else if (device.State == KeyDeviceState.WaitPIN || device.State == KeyDeviceState.WaitPassphrase)
-                        {
-                            using (var dlg = new TrezorPinPromptForm(windowTitle))
-                            {
-                                switch (_showDialogAndDestroyHandler(dlg))
-                                {
-                                    case DialogResult.OK:
-                                        device.SetPin(dlg.Pin);
-                                        break;
-                                    case DialogResult.Cancel:
-                                        return null;
-                                }
-                            }
-                        }
-                        else if (device.State == KeyDeviceState.Error)
-                        {
-                            throw new Exception(device.StateMessage);
-                        }
-
-                        Application.DoEvents();
-                    }
-                    CloseCurrentDialog();
-                    if (task.Status == TaskStatus.Faulted)
-                    {
-                        throw new Exception(device.StateMessage);
-                    }
-                    secret = task.Result;
-                }
-                return secret;
-            }
-            finally
-            {
-                device?.Close();
-
-                // Wait for the task complete
-                task?.Wait();
-                task?.Dispose();
-
-                // Dispose resources
-                device?.Dispose();
-            }
+            // The shared session stays connected after the unlock, so per-entry protection does not reconnect.
+            var runner = new TrezorRequestRunner(_showDialogAndDestroyHandler);
+            return runner.Run(
+                TrezorSession.Device,
+                device => device.CipherKeyValueAsync(request, TrezorDevice.MasterKeySalt, true, true, true),
+                texts,
+                new RunOptions());
         }
     }
 }
