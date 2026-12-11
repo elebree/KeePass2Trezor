@@ -125,6 +125,7 @@
     <Compile Include="PerEntry\PayloadCipher.cs" />
     <Compile Include="PerEntry\PlaceholderHandler.cs" />
     <Compile Include="PerEntry\PromptBuilder.cs" />
+    <Compile Include="PerEntry\ProtectionColumnProvider.cs" />
     <Compile Include="PerEntry\ProtectionController.cs" />
     <Compile Include="PerEntry\ProtectionWorker.cs" />
     <Compile Include="PerEntry\TrezorPayload.cs" />

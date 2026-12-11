@@ -35,6 +35,7 @@ namespace KeePass2Trezor.PerEntry
 
         private readonly IPluginHost _host;
         private readonly PlaceholderHandler _placeholders;
+        private readonly ProtectionColumnProvider _column = new ProtectionColumnProvider();
 
         private readonly ToolStripSeparator _entrySeparator = new ToolStripSeparator();
         private readonly ToolStripMenuItem _entryMenu;
@@ -81,6 +82,7 @@ namespace KeePass2Trezor.PerEntry
             mainWindow.GroupContextMenu.Items.Add(_groupSeparator);
             mainWindow.GroupContextMenu.Items.Add(_protectGroup);
             mainWindow.GroupContextMenu.Opening += OnGroupMenuOpening;
+            _host.ColumnProviderPool.Add(_column);
 
             SprEngine.FilterCompile += _placeholders.OnFilterCompile;
             AutoType.FilterCompilePre += _placeholders.OnAutoTypeCompilePre;
@@ -100,6 +102,7 @@ namespace KeePass2Trezor.PerEntry
             AutoType.FilterCompilePre -= _placeholders.OnAutoTypeCompilePre;
             SprEngine.FilterCompile -= _placeholders.OnFilterCompile;
 
+            _host.ColumnProviderPool.Remove(_column);
             mainWindow.GroupContextMenu.Opening -= OnGroupMenuOpening;
             mainWindow.GroupContextMenu.Items.Remove(_protectGroup);
             mainWindow.GroupContextMenu.Items.Remove(_groupSeparator);
