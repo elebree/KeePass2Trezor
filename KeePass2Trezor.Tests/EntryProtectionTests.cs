@@ -305,6 +305,37 @@ namespace KeePass2Trezor.Tests
         }
 
         [TestMethod]
+        public void NeedsRekey_WhenTitleOrUserNameChanged()
+        {
+            var device = FakeTrezor.WithSeed(1);
+            var entry = NewEntry("Example", "jane.doe", "secret");
+            Assert.IsFalse(EntryProtection.NeedsRekey(entry), "not protected");
+
+            EntryProtection.Protect(entry, device);
+            Assert.IsFalse(EntryProtection.NeedsRekey(entry), "prompt matches");
+
+            entry.Strings.Set(PwDefs.TitleField, new ProtectedString(false, "Renamed Example"));
+            Assert.IsTrue(EntryProtection.NeedsRekey(entry), "title changed");
+            Assert.AreEqual(0, device.UnwrapPrompts.Count, "the check needs no device");
+
+            EntryProtection.Rekey(entry, device);
+            Assert.IsFalse(EntryProtection.NeedsRekey(entry), "after the update");
+
+            entry.Strings.Set(PwDefs.UserNameField, new ProtectedString(false, "max.mustermann"));
+            Assert.IsTrue(EntryProtection.NeedsRekey(entry), "user name changed");
+        }
+
+        [DataTestMethod]
+        [DataRow("{TREZOR:AQAA}")]
+        [DataRow("{TREZOR:AgAA}")]
+        public void NeedsRekey_DamagedPayload_IsFalse(string token)
+        {
+            var entry = NewEntry("Example", "", token);
+            Assert.IsTrue(EntryProtection.HasPayload(entry));
+            Assert.IsFalse(EntryProtection.NeedsRekey(entry));
+        }
+
+        [TestMethod]
         public void UsesProtection()
         {
             var database = new PwDatabase();

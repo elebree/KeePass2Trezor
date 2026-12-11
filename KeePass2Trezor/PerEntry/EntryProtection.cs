@@ -23,10 +23,7 @@ namespace KeePass2Trezor.PerEntry
     internal enum RekeyResult
     {
         Rekeyed,
-
-        /// <summary>The stored prompt already matches the title and user name.</summary>
         Unchanged,
-
         NotProtected,
         Cancelled,
     }
@@ -137,6 +134,29 @@ namespace KeePass2Trezor.PerEntry
                 entry.Strings.ReadSafe(PwDefs.TitleField),
                 entry.Strings.ReadSafe(PwDefs.UserNameField),
                 entry.Uuid.UuidBytes);
+        }
+
+        /// <summary>
+        /// Whether <see cref="Rekey"/> has anything to do: the password is protected and the prompt stored with it
+        /// differs from the one built from the current title and user name. Reads the stored prompt only, so it needs
+        /// no device. False for a damaged payload: a new prompt would not repair it.
+        /// </summary>
+        public static bool NeedsRekey(PwEntry entry)
+        {
+            if (!HasPayload(entry))
+                return false;
+            try
+            {
+                return TrezorPayload.FromToken(GetPassword(entry)).Prompt != BuildPrompt(entry);
+            }
+            catch (FormatException)
+            {
+                return false;
+            }
+            catch (NotSupportedException)
+            {
+                return false;
+            }
         }
 
         /// <summary>

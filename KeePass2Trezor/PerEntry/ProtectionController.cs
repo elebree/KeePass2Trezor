@@ -152,7 +152,7 @@ namespace KeePass2Trezor.PerEntry
             _protect.Enabled = entries.Any(EntryProtection.CanProtect);
             _reveal.Enabled = entries.Length == 1 && EntryProtection.HasPayload(entries[0]);
             _unprotect.Enabled = entries.Any(EntryProtection.IsProtected);
-            _rekey.Enabled = entries.Any(EntryProtection.HasPayload);
+            _rekey.Enabled = entries.Any(EntryProtection.NeedsRekey);
         }
 
         private void OnGroupMenuOpening(object sender, CancelEventArgs e)
@@ -275,7 +275,7 @@ namespace KeePass2Trezor.PerEntry
         private void OnRekey(object sender, EventArgs e)
         {
             var database = _host.Database;
-            var entries = SelectedEntries().Where(EntryProtection.HasPayload).ToList();
+            var entries = SelectedEntries().Where(EntryProtection.NeedsRekey).ToList();
             if (entries.Count == 0 || IsDeviceBusy)
                 return;
 
