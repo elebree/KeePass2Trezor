@@ -15,9 +15,9 @@ namespace KeePass2Trezor.Forms
         public ProgressForm(string windowTitle, string description)
             : base(windowTitle, Resources.ProgressCaption, description)
         {
+            AddLabel(Resources.ProgressMessage);
             _status = AddLabel(string.Empty);
-            _bar = new ProgressBar { Width = InnerWidth, Minimum = 0, Maximum = 100 };
-            AddControl(_bar);
+            _bar = AddProgressBar();
 
             var cancel = AddButton(KeePass.Resources.KPRes.Cancel, DialogResult.None);
             cancel.Click += (sender, e) => CancelRequested = true;

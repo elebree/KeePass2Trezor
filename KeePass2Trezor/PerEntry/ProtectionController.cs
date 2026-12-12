@@ -186,7 +186,7 @@ namespace KeePass2Trezor.PerEntry
                 MessageService.ShowInfo(Resources.ResultNothingToDo);
                 return;
             }
-            if (!MessageService.AskYesNo(string.Format(Resources.ConfirmProtectGroup, entries.Count)))
+            if (!MessageService.AskYesNo(Utility.FormatCount(entries.Count, Resources.ConfirmProtectGroupOne, Resources.ConfirmProtectGroup)))
                 return;
             RunProtect(database, entries);
         }
@@ -205,9 +205,9 @@ namespace KeePass2Trezor.PerEntry
             if (outcome.Cancelled)
                 return;
 
-            _host.MainWindow.SetStatusEx(string.Format(Resources.ResultProtected, outcome.Protected));
+            _host.MainWindow.SetStatusEx(Utility.FormatCount(outcome.Protected, Resources.ResultProtectedOne, Resources.ResultProtected));
             if (outcome.SkippedReferences > 0)
-                MessageService.ShowInfo(string.Format(Resources.ResultSkippedReferences, outcome.SkippedReferences));
+                MessageService.ShowInfo(Utility.FormatCount(outcome.SkippedReferences, Resources.ResultSkippedReferencesOne, Resources.ResultSkippedReferences));
         }
 
         private void OnReveal(object sender, EventArgs e)
@@ -271,7 +271,7 @@ namespace KeePass2Trezor.PerEntry
             if (done > 0 && database.IsOpen)
             {
                 MarkModified();
-                _host.MainWindow.SetStatusEx(string.Format(Resources.ResultUnprotected, done));
+                _host.MainWindow.SetStatusEx(Utility.FormatCount(done, Resources.ResultUnprotectedOne, Resources.ResultUnprotected));
             }
         }
 
@@ -314,7 +314,7 @@ namespace KeePass2Trezor.PerEntry
             if (rekeyed > 0 && database.IsOpen)
             {
                 MarkModified();
-                _host.MainWindow.SetStatusEx(string.Format(Resources.ResultRekeyed, rekeyed));
+                _host.MainWindow.SetStatusEx(Utility.FormatCount(rekeyed, Resources.ResultRekeyedOne, Resources.ResultRekeyed));
             }
             else if (!stopped)
             {

@@ -9,33 +9,32 @@ namespace KeePass2Trezor.Forms
     /// </summary>
     internal sealed class RevealForm : PluginDialog
     {
-        private readonly TextBox _value;
+        private readonly PasswordField _value;
+        private readonly Button _close;
 
         public RevealForm(string entryTitle, string password)
-            : base(Resources.DecryptWindowTitle, Resources.RevealCaption, string.Format(Resources.EntryDescription, entryTitle))
+            : base(Resources.RevealWindowTitle, Resources.RevealCaption, string.Format(Resources.EntryDescription, entryTitle))
         {
-            _value = new TextBox
-            {
-                ReadOnly = true,
-                UseSystemPasswordChar = true,
-                Text = password ?? string.Empty,
-                Width = InnerWidth
-            };
-            AddControl(_value);
+            AddLabel(Resources.RevealMessage);
+            _value = AddPasswordField(password);
 
-            var show = new CheckBox { Text = Resources.RevealShow, AutoSize = true };
-            show.CheckedChanged += (sender, e) => _value.UseSystemPasswordChar = !show.Checked;
-            AddControl(show);
+            _close = AddButton(Resources.ButtonClose, DialogResult.OK);
+            AcceptButton = _close;
+            CancelButton = _close;
+        }
 
-            var close = AddButton(Resources.ButtonClose, DialogResult.OK);
-            AcceptButton = close;
-            CancelButton = close;
+        protected override void OnLoad(EventArgs e)
+        {
+            base.OnLoad(e);
+
+            // Not the box: it would open with the dots selected.
+            ActiveControl = _close;
         }
 
         protected override void OnFormClosed(FormClosedEventArgs e)
         {
             // Drop the control's copy of the text; the string itself is left to the garbage collector.
-            _value.Text = string.Empty;
+            _value.Clear();
             base.OnFormClosed(e);
         }
     }

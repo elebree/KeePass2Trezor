@@ -39,7 +39,7 @@ namespace KeePass2Trezor.PerEntry
             {
                 WindowTitle = Resources.EncryptWindowTitle,
                 Description = Resources.EncryptDescription,
-                ConfirmMessage = Resources.EncryptDescription
+                ConfirmMessage = string.Format(Resources.ConfirmPromptMessage, prompt)
             }, options);
         }
 
@@ -52,7 +52,7 @@ namespace KeePass2Trezor.PerEntry
                 Description = string.Format(Resources.EntryDescription, title),
                 // The device shows the prompt stored in the payload. KeePass shows the same text, and the entry, so the
                 // user can check that the device is asking about the entry they chose.
-                ConfirmMessage = string.Format(Resources.DecryptConfirmMessage, prompt)
+                ConfirmMessage = string.Format(Resources.ConfirmPromptMessage, prompt)
             }, options);
         }
 

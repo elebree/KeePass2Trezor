@@ -16,9 +16,9 @@ namespace KeePass2Trezor.Forms
     internal sealed class UnprotectedSaveForm : PluginDialog
     {
         public UnprotectedSaveForm(string databaseName, int count, string reason)
-            : base(Resources.EncryptWindowTitle, Resources.UnsavedCaption, databaseName)
+            : base(KeePass.Resources.KPRes.SaveDatabase, Resources.UnsavedCaption, databaseName)
         {
-            AddLabel(string.Format(Resources.UnsavedMessage, count));
+            AddLabel(Utility.FormatCount(count, Resources.UnsavedMessageOne, Resources.UnsavedMessage));
             if (!string.IsNullOrEmpty(reason))
                 AddLabel(reason);
 
