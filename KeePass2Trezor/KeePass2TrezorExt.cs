@@ -1,6 +1,8 @@
 ﻿using KeePass.Forms;
 using KeePass.Plugins;
 using KeePass.Util;
+using KeePass2Trezor.Device;
+using KeePass2Trezor.PerEntry;
 using KeePassLib.Keys;
 using KeePassLib.Serialization;
 using KeePassLib.Utility;
@@ -21,6 +23,7 @@ namespace KeePass2Trezor
     {
         private static IPluginHost m_host = null;
         private static TrezorKeyProvider m_prov = null;
+        private static ProtectionController m_protection = null;
 
         private const string HelpFileName = "TrezorKeyProvider_ReadMe.html";
 
@@ -87,6 +90,9 @@ namespace KeePass2Trezor
             // Add Trezor Key Provider to the Provider Pool
             m_host.KeyProviderPool.Add(m_prov);
 
+            // Per-entry protection: menus, placeholders, auto-type, re-encryption.
+            m_protection = new ProtectionController(m_host);
+
             return true;
         }
 
@@ -94,23 +100,38 @@ namespace KeePass2Trezor
         {
             if (m_host != null)
             {
+                if (m_protection != null)
+                {
+                    m_protection.Dispose();
+                    m_protection = null;
+                }
                 m_host.KeyProviderPool.Remove(m_prov);
                 m_host.MainWindow.FileSavingPre -= MainWindow_FileSavingPre;
                 m_prov = null;
                 m_host = null;
             }
+            TrezorSession.Shutdown();
         }
 
         private void MainWindow_FileSavingPre(object sender, FileSavingEventArgs e)
         {
-            bool trezorKeyProvider = e.Database.MasterKey.UserKeys.Any(k => (k is KcpCustomKey) && (k as KcpCustomKey).Name == TrezorKeyProvider.ProviderName);
-            if (trezorKeyProvider)
+            // First encrypt protected passwords that are plain text; the user may cancel the save there.
+            if (m_protection != null)
             {
-                // Add key ID to Public custom data (unencrypted) of the database.
-                var keyId = TrezorKeysCache.Instance.Get(e.Database.IOConnectionInfo);
+                m_protection.OnFileSavingPre(e);
+                if (e.Cancel)
+                    return;
+            }
+
+            var trezorKey = TrezorKeyProvider.FindTrezorKey(e.Database.MasterKey);
+            if (trezorKey != null)
+            {
+                // Add key ID to Public custom data (unencrypted) of the database, but only the ID of the key
+                // the database is saved with. If that key was not created in this session, keep the ID that
+                // was read from the file: writing any other ID makes the database impossible to open.
+                var keyId = TrezorKeysCache.Instance.Get(trezorKey.KeyData);
                 if (keyId != null)
                 {
-                    // Update trezor keyID if cached a new value for the connection
                     e.Database.PublicCustomData.SetByteArray(TrezorKeysCache.TrezorPropertyKey, keyId);
                 }
             }

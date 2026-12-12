@@ -24,6 +24,7 @@ It supports ```Trezor One```, ```Model T```, ```Safe 3``` and ```Safe 5``` on Wi
 - **Simple Unlock:** Unlock your password manager with a single click on your Trezor button.
 - **Recovery Seed:** Use a recovery seed to regain access to your passwords.
 - **Optional Master Password:** Can be used with or without a master password.
+- **Per-Entry Protection:** Encrypt individual passwords with the Trezor, so that each use needs a press of its button. Works with any master key.
 
 ## How to Use
 
@@ -47,6 +48,41 @@ While the plugin works on Linux, additional steps are required:
 
 4. **Reconnect the device:**
    - After completing the configuration steps, disconnect and then reconnect your Trezor device to ensure the changes take effect.
+
+## Per-Entry Protection
+
+The master key protects the database file. Once the database is unlocked, every password in it is readable in memory. Per-entry protection encrypts selected passwords with the Trezor as well: KeePass stores them encrypted even while the database is unlocked, and decrypts one only when you use it and confirm on the device. It works with any master key, not only with the Trezor Key Provider.
+
+**Protect passwords**
+
+- Right-click an entry and choose **Trezor > Protect Password**. No confirmation is needed on the device.
+- Right-click a group and choose **Protect All Passwords with Trezor** to protect every entry in it and its subgroups.
+- The password field then holds a placeholder such as `{TREZOR:AQ5V...}`. Passwords in the entry history are protected too.
+
+**Use them**
+
+Copy, drag, auto-type and open URLs as usual. The Trezor shows the entry, for example _Unlock Example Mail for user jane.doe?_, and KeePass shows the same text. Check it, then confirm on the device. Titles are shown in Latin letters; when nothing readable is left, the device shows a short entry code like `#A1B2C3` instead, which KeePass shows too. Using the same password again in one action, such as an auto-type sequence with it twice, needs only one confirmation.
+
+**Edit them**
+
+- Type a new password in the entry dialog as usual. It is encrypted again when you click **OK**.
+- Before the database is saved, any protected password that holds plain text is encrypted again, whatever changed it: a browser plugin, an import or a synchronization. If the Trezor is not connected, KeePass asks whether to **Retry**, **Save Anyway** (the passwords are saved unencrypted until the next save with the Trezor) or **Cancel Save**.
+- **Trezor > Reveal Password...** shows a password after confirmation.
+- **Trezor > Update Prompt on Device** encrypts a password again after you rename the entry, so the device shows the new title.
+- **Trezor > Remove Protection** decrypts the password back into the entry. It needs one confirmation per entry, and so does moving to a password manager without this plugin.
+
+**Limitations**
+
+- Only the password field is protected. User names, URLs, notes, other fields, attachments and TOTP secrets are not.
+- Browser integrations and other plugins get an empty password for protected entries. Only KeePass's own commands can ask the Trezor.
+- Auto-type of protected passwords is not supported on Linux yet; KeePass types nothing and shows a notice. Copy the password instead.
+- While a database that uses the Trezor is unlocked, KeePass keeps a connection to the device open, so Trezor Suite and other applications probably cannot use it. Lock or close the database first.
+- Other KeePass apps, and older versions of this plugin, show the placeholder instead of the password.
+- KeePass features that look at the stored value, such as password quality and duplicate detection, see the placeholder.
+- Only a Trezor with the same recovery seed can decrypt the passwords, using the standard wallet (no passphrase). A device restored from the seed works.
+
+> [!WARNING]
+> Protection applies from now on. Older backups and synchronized copies of the database still contain the plain-text passwords. To protect a password completely, change it after protecting it.
 
 ## Requirements
 

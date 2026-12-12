@@ -16,7 +16,7 @@ namespace Trezor.Net.Manager
         protected ILoggerFactory LoggerFactory { get; private set; }
 
         #region Fields
-        private bool _disposed;
+        private volatile bool _disposed;
         private readonly DeviceListener _DeviceListener;
         private readonly SemaphoreSlim _Lock = new SemaphoreSlim(1, 1);
         private readonly TaskCompletionSource<T> _FirstTrezorTaskCompletionSource = new TaskCompletionSource<T>();
@@ -74,11 +74,27 @@ namespace Trezor.Net.Manager
         #endregion
 
         #region Event Handlers
+        //Both handlers are async void: an exception that escapes them is rethrown on the thread pool and
+        //terminates the host process. They therefore catch everything.
         private async void DevicePoller_DeviceInitialized(object sender, DeviceEventArgs e)
         {
             try
             {
                 await _Lock.WaitAsync().ConfigureAwait(false);
+            }
+            catch (Exception)
+            {
+                return;
+            }
+
+            try
+            {
+                if (_disposed)
+                {
+                    //Disposed while the listener was still polling: release the USB handle it just opened.
+                    e.Device?.Dispose();
+                    return;
+                }
 
                 var trezorManager = TrezorManagers.FirstOrDefault(t => ReferenceEquals(t.Device, e.Device));
 
@@ -107,11 +123,22 @@ namespace Trezor.Net.Manager
                     return;
                 }
 
+                if (_disposed)
+                {
+                    //Dispose ran while the device was initializing and may have missed this manager.
+                    trezorManager.Dispose();
+                    return;
+                }
+
                 if (_FirstTrezorTaskCompletionSource.Task.Status == TaskStatus.WaitingForActivation)
-                    _FirstTrezorTaskCompletionSource.SetResult(trezorManager);
+                    _FirstTrezorTaskCompletionSource.TrySetResult(trezorManager);
 
                 if (TrezorInitialized != null)
                     TrezorInitialized.Invoke(this, new TrezorManagerConnectionEventArgs<TMessageType>(trezorManager));
+            }
+            catch (Exception)
+            {
+                //See the comment above the method.
             }
             finally
             {
@@ -124,7 +151,14 @@ namespace Trezor.Net.Manager
             try
             {
                 await _Lock.WaitAsync().ConfigureAwait(false);
+            }
+            catch (Exception)
+            {
+                return;
+            }
 
+            try
+            {
                 var trezorManager = TrezorManagers.FirstOrDefault(t => ReferenceEquals(t.Device, e.Device));
 
                 if (trezorManager == null) return;
@@ -139,6 +173,10 @@ namespace Trezor.Net.Manager
                 tempList.Remove(trezorManager);
 
                 TrezorManagers = new ReadOnlyCollection<T>(tempList);
+            }
+            catch (Exception)
+            {
+                //See the comment above DevicePoller_DeviceInitialized.
             }
             finally
             {
@@ -193,18 +231,34 @@ namespace Trezor.Net.Manager
             return await _FirstTrezorTaskCompletionSource.Task.ConfigureAwait(false);
         }
 
+        /// <summary>
+        /// Stop listening and dispose every TrezorManager, which closes their USB handles.
+        /// </summary>
+        /// <remarks>
+        /// The lock and the device listener are stopped, not disposed: a poll that is still running uses them from
+        /// an async void handler, where an <see cref="ObjectDisposedException"/> would terminate the process.
+        /// A manager that such a poll creates after this point is disposed by the handler itself.
+        /// </remarks>
         public void Dispose()
         {
             if (_disposed) return;
             _disposed = true;
 
-            _Lock.Dispose();
             _DeviceListener.Stop();
-            _DeviceListener.Dispose();
+
+            if (_FirstTrezorTaskCompletionSource.Task.Status == TaskStatus.WaitingForActivation)
+                _FirstTrezorTaskCompletionSource.TrySetCanceled();
 
             foreach (var trezorManager in TrezorManagers)
             {
-                trezorManager.Dispose();
+                try
+                {
+                    trezorManager.Dispose();
+                }
+                catch (Exception)
+                {
+                    //Keep closing the others.
+                }
             }
 
             GC.SuppressFinalize(this);
