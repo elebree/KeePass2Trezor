@@ -50,7 +50,7 @@ namespace KeePass2Trezor.PerEntry
 
             var runOptions = new RunOptions
             {
-                // The progress window replaces the "Trezor is working" dialog.
+                // The progress window shows the work; the device dialog only appears when the device needs the user.
                 QuietWhileWorking = progress != null || options.QuietWhileWorking,
                 NoDeviceTimeoutMs = options.NoDeviceTimeoutMs,
                 TopMost = options.TopMost,

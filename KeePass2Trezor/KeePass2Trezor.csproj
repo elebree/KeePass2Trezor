@@ -99,23 +99,15 @@
       <DesignTime>True</DesignTime>
       <DependentUpon>Resources.resx</DependentUpon>
     </Compile>
-    <Compile Include="Forms\TrezorConnectForm.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="Forms\TrezorConnectForm.Designer.cs">
-      <DependentUpon>TrezorConnectForm.cs</DependentUpon>
-    </Compile>
-    <Compile Include="Forms\TrezorPinPromptForm.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="Forms\TrezorPinPromptForm.Designer.cs">
-      <DependentUpon>TrezorPinPromptForm.cs</DependentUpon>
-    </Compile>
     <Compile Include="Device\TrezorDevice.cs" />
     <Compile Include="Device\TrezorSession.cs" />
+    <Compile Include="Forms\PasswordField.cs" />
     <Compile Include="Forms\PluginDialog.cs" />
     <Compile Include="Forms\ProgressForm.cs" />
     <Compile Include="Forms\RevealForm.cs" />
+    <Compile Include="Forms\TrezorRequestForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="Forms\TrezorRequestRunner.cs" />
     <Compile Include="Forms\UnprotectedSaveForm.cs" />
     <Compile Include="PerEntry\CallerCheck.cs" />
@@ -137,12 +129,6 @@
     <Compile Include="Utility.cs" />
   </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="Forms\TrezorConnectForm.resx">
-      <DependentUpon>TrezorConnectForm.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Forms\TrezorPinPromptForm.resx">
-      <DependentUpon>TrezorPinPromptForm.cs</DependentUpon>
-    </EmbeddedResource>
     <EmbeddedResource Include="Properties\Resources.resx">
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>Resources.Designer.cs</LastGenOutput>

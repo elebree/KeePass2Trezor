@@ -361,7 +361,11 @@ namespace KeePass2Trezor.Device
             }
 
             // The broker has already initialized the manager; a second Initialize would only cost a round trip.
-            SetState(KeyDeviceState.Connected, string.Format(Resources.TrezorConnectedMessage, manager.Features.Label, manager.Features.Model), true);
+            // The name the user gave the device, or its model.
+            string name = !string.IsNullOrEmpty(manager.Features.Label)
+                ? manager.Features.Label
+                : string.Format(Resources.TrezorModelName, manager.Features.Model);
+            SetState(KeyDeviceState.Connected, name, true);
             return new Connection { Broker = broker, Manager = manager };
         }
 

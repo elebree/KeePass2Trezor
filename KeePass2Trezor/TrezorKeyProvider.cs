@@ -244,7 +244,7 @@ namespace KeePass2Trezor
             {
                 WindowTitle = windowTitle,
                 Description = databasePath,
-                ConfirmMessage = Resources.ConfirmTrezorMessage + (keyId != null ? string.Format(Resources.ConfirmTrezorKeyID, KeyToString(keyId)) : "")
+                ConfirmMessage = string.Format(Resources.ConfirmPromptMessage, request)
             };
 
             // The shared session stays connected after the unlock, so per-entry protection does not reconnect.

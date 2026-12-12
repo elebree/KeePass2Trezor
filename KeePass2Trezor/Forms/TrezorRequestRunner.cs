@@ -1,5 +1,6 @@
 ﻿using KeePass.UI;
 using KeePass2Trezor.Device;
+using KeePass2Trezor.PerEntry;
 using KeePass2Trezor.Properties;
 using System;
 using System.Runtime.ExceptionServices;
@@ -58,14 +59,13 @@ namespace KeePass2Trezor.Forms
     }
 
     /// <summary>
-    /// Runs a device request on the UI thread and shows a dialog for each device state: connect, PIN, confirm.
+    /// Runs a device request on the UI thread, with one dialog for whatever the device asks for: connect, PIN, confirm.
     /// </summary>
     /// <remarks>
-    /// The loop keeps KeePass responsive while it waits. When the device changes state, the event handler closes the
-    /// current dialog and the loop opens the one for the new state (the close-and-reopen contract). A state change that
-    /// arrives before a dialog is shown is caught by comparing <see cref="IKeyProviderDevice.StateVersion"/> when the
-    /// dialog appears; otherwise a missed change could leave the PIN prompt unshown. Short-lived states show no dialog
-    /// at all.
+    /// The runner waits quietly while the request needs nothing from the user, pumping messages to keep KeePass
+    /// responsive; short-lived states show no dialog at all. Once the device needs the user, or a state lasts, it shows a
+    /// <see cref="TrezorRequestForm"/> for the rest of the request. That one window follows the device state until the
+    /// request ends, and on an error offers to retry it.
     /// </remarks>
     internal sealed class TrezorRequestRunner
     {
@@ -77,7 +77,6 @@ namespace KeePass2Trezor.Forms
         private static int s_activeCount;
 
         private readonly Func<Form, DialogResult> _showDialog;
-        private volatile Form _dlg;
 
         public TrezorRequestRunner()
             : this(UIUtil.ShowDialogAndDestroy)
@@ -105,11 +104,13 @@ namespace KeePass2Trezor.Forms
         public bool ShowedDialog { get; private set; }
 
         /// <summary>
-        /// Run a request and wait for it, showing dialogs as the device asks for them.
+        /// Run a request and wait for it, showing a dialog when the device needs the user.
         /// </summary>
+        /// <param name="request">Starts the request. Called again when the user retries after an error.</param>
         /// <returns>The result, or null if the user cancelled.</returns>
         /// <exception cref="NoDeviceException">See <see cref="RunOptions.NoDeviceTimeoutMs"/>.</exception>
-        /// <exception cref="Exception">The device or the connection failed; the original exception is rethrown.</exception>
+        /// <exception cref="Exception">The device or the connection failed, and the dialog did not offer a retry (see
+        /// <see cref="OffersRetry"/>) or did not appear; the original exception is rethrown.</exception>
         public byte[] Run(IKeyProviderDevice device, Func<IKeyProviderDevice, Task<byte[]>> request, RequestTexts texts, RunOptions options)
         {
             if (device == null)
@@ -122,97 +123,41 @@ namespace KeePass2Trezor.Forms
                 options = new RunOptions();
 
             ShowedDialog = false;
-            EventHandler<KeyDeviceStateEvent> onChangeState = (sender, e) => CloseCurrentDialog();
-            device.OnChangeState += onChangeState;
             Interlocked.Increment(ref s_activeCount);
 
             Task<byte[]> task = null;
             try
             {
                 task = request(device);
+                if (!WaitUntilDialogNeeded(device, task, options))
+                    return null;
 
-                int seenVersion = device.StateVersion;
-                int stateSince = Environment.TickCount;
-                while (!task.IsCompleted)
+                // Ended without needing the user. An error that offers a retry still gets the dialog.
+                if (task.IsCompleted && !(task.IsFaulted && OffersRetry(Unwrap(task.Exception), options)))
+                    return Result(task);
+
+                var form = new TrezorRequestForm(device, request, task, texts, options);
+                DialogResult result;
+                try
                 {
-                    if (options.CancelRequested != null && options.CancelRequested())
-                        return null;
-
-                    int version = device.StateVersion;
-                    var state = device.State;
-                    if (version != seenVersion)
-                    {
-                        seenVersion = version;
-                        stateSince = Environment.TickCount;
-                    }
-                    bool settled = unchecked(Environment.TickCount - stateSince) >= GraceMs;
-
-                    DialogResult? result = null;
-                    switch (state)
-                    {
-                        case KeyDeviceState.Disconnected:
-                            if (options.NoDeviceTimeoutMs > 0)
-                            {
-                                if (unchecked(Environment.TickCount - stateSince) >= options.NoDeviceTimeoutMs)
-                                    throw new NoDeviceException();
-                            }
-                            else if (settled)
-                            {
-                                result = ShowInfo(device, version, texts, options, Resources.ConnectTrezorCaption, Resources.ConnectTrezorMessage);
-                            }
-                            break;
-
-                        case KeyDeviceState.Connected:
-                            if (settled && !options.QuietWhileWorking)
-                                result = ShowInfo(device, version, texts, options, Resources.ConnectedTrezorCaption, device.StateMessage);
-                            break;
-
-                        case KeyDeviceState.Processing:
-                            if (settled && !options.QuietWhileWorking)
-                                result = ShowInfo(device, version, texts, options, Resources.TrezorWorkingCaption, Resources.TrezorWorkingMessage);
-                            break;
-
-                        case KeyDeviceState.WaitConfirmation:
-                            result = ShowInfo(device, version, texts, options, Resources.ConfirmTrezorCaption, texts.ConfirmMessage);
-                            break;
-
-                        case KeyDeviceState.WaitPIN:
-                        case KeyDeviceState.WaitPassphrase:
-                            using (var dlg = new TrezorPinPromptForm(texts.WindowTitle))
-                            {
-                                result = ShowStateDialog(device, version, options, dlg);
-                                if (result == DialogResult.OK)
-                                    device.SetPin(dlg.Pin);
-                            }
-                            break;
-
-                        default:
-                            // Confirmed or Error: the task completes by itself.
-                            break;
-                    }
-
-                    if (result == DialogResult.Cancel)
-                        return null;
-
-                    if (result == null)
-                    {
-                        // Nothing shown: keep KeePass responsive without spinning a CPU core.
-                        Application.DoEvents();
-                        Thread.Sleep(10);
-                    }
+                    ShowedDialog = true;
+                    result = _showDialog(form);
+                }
+                finally
+                {
+                    // A retry replaces the request.
+                    task = form.Task;
+                    form.Dispose();
                 }
 
-                CloseCurrentDialog();
-
-                if (task.IsCanceled)
-                    return null;
-                if (task.IsFaulted)
-                    Rethrow(task.Exception);
-                return task.Result;
+                if (form.NoDevice)
+                    throw new NoDeviceException();
+                if ((result == DialogResult.OK || result == DialogResult.Abort) && task.IsCompleted)
+                    return Result(task);
+                return null;
             }
             finally
             {
-                device.OnChangeState -= onChangeState;
                 Interlocked.Decrement(ref s_activeCount);
 
                 if (task != null && !task.IsCompleted)
@@ -225,77 +170,87 @@ namespace KeePass2Trezor.Forms
             }
         }
 
-        private DialogResult ShowInfo(IKeyProviderDevice device, int version, RequestTexts texts, RunOptions options, string caption, string message)
+        /// <summary>
+        /// Whether the dialog shows an error with a Retry button, instead of the caller getting the exception. Not for a
+        /// rejection on the device, which is the user's answer, and not when the caller asked to fail fast.
+        /// </summary>
+        internal static bool OffersRetry(Exception error, RunOptions options)
         {
-            using (var dlg = new TrezorConnectForm(texts.WindowTitle, caption, texts.Description, message))
-            {
-                return ShowStateDialog(device, version, options, dlg);
-            }
+            return options.NoDeviceTimeoutMs <= 0 && !DeviceErrors.IsUserCancel(error);
         }
 
-        private DialogResult ShowStateDialog(IKeyProviderDevice device, int version, RunOptions options, Form form)
+        internal static Exception Unwrap(Exception ex)
         {
-            if (options.TopMost)
-                form.TopMost = true;
-
-            // The state may have changed after the loop read it, before this dialog existed to be closed.
-            form.Shown += (sender, e) =>
-            {
-                if (device.StateVersion != version)
-                    CloseCurrentDialog();
-            };
-
-            ShowedDialog = true;
-            _dlg = form;
-            try
-            {
-                return _showDialog(form);
-            }
-            finally
-            {
-                _dlg = null;
-            }
+            while (ex is AggregateException && ex.InnerException != null)
+                ex = ex.InnerException;
+            return ex;
         }
 
         /// <summary>
-        /// Close the current dialog so that the loop shows the one for the new state. Called on device threads.
+        /// Wait while the request needs nothing from the user, keeping KeePass responsive.
         /// </summary>
-        private void CloseCurrentDialog()
+        /// <returns>True when a dialog is needed or the request ended; false when the caller cancelled.</returns>
+        private static bool WaitUntilDialogNeeded(IKeyProviderDevice device, Task<byte[]> task, RunOptions options)
         {
-            // Copy the field: the UI thread may clear it at any time.
-            var dlg = _dlg;
-            if (dlg == null)
-                return;
-
-            try
+            int seenVersion = device.StateVersion;
+            int stateSince = Environment.TickCount;
+            while (!task.IsCompleted)
             {
-                if (dlg.IsDisposed || !dlg.IsHandleCreated)
-                    return;
+                if (options.CancelRequested != null && options.CancelRequested())
+                    return false;
 
-                dlg.BeginInvoke((MethodInvoker)delegate
+                int version = device.StateVersion;
+                var state = device.State;
+                if (version != seenVersion)
                 {
-                    if (dlg.IsDisposed || !dlg.Visible)
-                        return;
-                    dlg.DialogResult = DialogResult.Retry;
-                    dlg.Close();
-                });
+                    seenVersion = version;
+                    stateSince = Environment.TickCount;
+                }
+                if (NeedsDialog(state, unchecked(Environment.TickCount - stateSince), options))
+                    return true;
+
+                // Keep KeePass responsive without spinning a CPU core.
+                Application.DoEvents();
+                Thread.Sleep(10);
             }
-            catch (ObjectDisposedException)
+            return true;
+        }
+
+        private static bool NeedsDialog(KeyDeviceState state, int elapsedMs, RunOptions options)
+        {
+            switch (state)
             {
-                // Closed meanwhile.
-            }
-            catch (InvalidOperationException)
-            {
-                // The handle was destroyed meanwhile.
+                case KeyDeviceState.Disconnected:
+                    if (options.NoDeviceTimeoutMs > 0)
+                    {
+                        if (elapsedMs >= options.NoDeviceTimeoutMs)
+                            throw new NoDeviceException();
+                        return false;
+                    }
+                    return elapsedMs >= GraceMs;
+
+                case KeyDeviceState.Connected:
+                case KeyDeviceState.Processing:
+                    return !options.QuietWhileWorking && elapsedMs >= GraceMs;
+
+                case KeyDeviceState.WaitConfirmation:
+                case KeyDeviceState.WaitPIN:
+                case KeyDeviceState.WaitPassphrase:
+                    return true;
+
+                default:
+                    // Confirmed or Error: the task completes by itself.
+                    return false;
             }
         }
 
-        private static void Rethrow(AggregateException ex)
+        private static byte[] Result(Task<byte[]> task)
         {
-            Exception inner = ex;
-            while (inner is AggregateException && inner.InnerException != null)
-                inner = inner.InnerException;
-            ExceptionDispatchInfo.Capture(inner).Throw();
+            if (task.IsCanceled)
+                return null;
+            if (task.IsFaulted)
+                ExceptionDispatchInfo.Capture(Unwrap(task.Exception)).Throw();
+            return task.Result;
         }
     }
 }

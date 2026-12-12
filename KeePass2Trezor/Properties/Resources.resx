@@ -118,7 +118,7 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="AutoTypeNotSupported" xml:space="preserve">
-    <value>Auto-type cannot use passwords protected with the Trezor on this system. Copy the password instead.</value>
+    <value>Auto-Type cannot use Trezor-protected passwords on this system. Copy the password instead.</value>
   </data>
   <data name="ButtonCancelSave" xml:space="preserve">
     <value>&amp;Cancel Save</value>
@@ -132,24 +132,31 @@
   <data name="ButtonSaveAnyway" xml:space="preserve">
     <value>&amp;Save Anyway</value>
   </data>
-  <data name="ConfirmProtectGroup" xml:space="preserve">
-    <value>Protect the passwords of {0} entries with the Trezor?
+  <data name="ButtonUnlock" xml:space="preserve">
+    <value>&amp;Unlock</value>
+  </data>
+  <data name="ConfirmPromptMessage" xml:space="preserve">
+    <value>Check that your Trezor shows:
 
-Every use of a protected password then needs the Trezor and a confirmation on it. Passwords in older copies and backups of the database stay readable without the Trezor.</value>
+{0}</value>
+  </data>
+  <data name="ConfirmProtectGroup" xml:space="preserve">
+    <value>Protect the passwords of {0} entries with your Trezor?
+
+Each use of these passwords will then require your Trezor and a confirmation on the device. Copies of the database made earlier, such as backups, still contain them unencrypted.</value>
+  </data>
+  <data name="ConfirmProtectGroupOne" xml:space="preserve">
+    <value>Protect the password of {0} entry with your Trezor?
+
+Each use of this password will then require your Trezor and a confirmation on the device. Copies of the database made earlier, such as backups, still contain it unencrypted.</value>
   </data>
   <data name="ConfirmTrezorCaption" xml:space="preserve">
     <value>Confirm on your Trezor</value>
   </data>
-  <data name="ConfirmTrezorKeyID" xml:space="preserve">
-    <value>
-
-Key ID: {0}</value>
-  </data>
-  <data name="ConfirmTrezorMessage" xml:space="preserve">
-    <value>Confirm unlocking the KeePass encrypted storage on your Trezor device.</value>
-  </data>
   <data name="ConfirmUnprotectMany" xml:space="preserve">
-    <value>Remove protection from {0} entries? Each one needs a confirmation on the Trezor.</value>
+    <value>Remove protection from {0} entries?
+
+Each password must be confirmed on your Trezor separately.</value>
   </data>
   <data name="ConnectedTrezorCaption" xml:space="preserve">
     <value>Trezor connected</value>
@@ -158,27 +165,28 @@ Key ID: {0}</value>
     <value>Connect your Trezor</value>
   </data>
   <data name="ConnectTrezorMessage" xml:space="preserve">
-    <value>Connect your Trezor device</value>
-  </data>
-  <data name="DecryptConfirmMessage" xml:space="preserve">
-    <value>Confirm on your Trezor. It shows:
-
-{0}</value>
+    <value>Waiting for your Trezor…</value>
   </data>
   <data name="DecryptWindowTitle" xml:space="preserve">
-    <value>Trezor: Decrypt Password</value>
+    <value>Decrypt Password</value>
   </data>
   <data name="EncryptDescription" xml:space="preserve">
-    <value>Encrypting passwords with your Trezor</value>
+    <value>Protecting passwords with your Trezor</value>
   </data>
   <data name="EncryptWindowTitle" xml:space="preserve">
-    <value>Trezor: Protect Passwords</value>
+    <value>Protect Passwords</value>
   </data>
   <data name="EntryDescription" xml:space="preserve">
     <value>Entry: {0}</value>
   </data>
+  <data name="ErrorCaption" xml:space="preserve">
+    <value>Request failed</value>
+  </data>
+  <data name="ErrorRetryHint" xml:space="preserve">
+    <value>Check your Trezor and its connection, then click Retry.</value>
+  </data>
   <data name="ExceptionDecryptFailed" xml:space="preserve">
-    <value>The password could not be decrypted. It was protected with a different Trezor or recovery seed, or the stored data is damaged.</value>
+    <value>The password could not be decrypted. It may have been protected with a different Trezor or recovery seed, or the stored data is damaged.</value>
   </data>
   <data name="ExceptionDeviceDisconnected" xml:space="preserve">
     <value>The Trezor was disconnected.</value>
@@ -187,13 +195,13 @@ Key ID: {0}</value>
     <value>The protected password is damaged and cannot be decrypted.</value>
   </data>
   <data name="ExceptionInvalidTrezorMasterKeyVersion" xml:space="preserve">
-    <value>Invalid Trezor master key version. You may need a newer version of the Trezor Key Provider Plugin.</value>
+    <value>This database uses a Trezor key format that this version of the Trezor Key Provider plugin does not support. Update the plugin.</value>
   </data>
   <data name="ExceptionNoDevice" xml:space="preserve">
     <value>No Trezor is connected.</value>
   </data>
   <data name="ExceptionUnsupportedPayload" xml:space="preserve">
-    <value>The password was protected by a newer version of the Trezor Key Provider Plugin. Update the plugin to use it.</value>
+    <value>This password was protected by a newer version of the Trezor Key Provider plugin. Update the plugin to use it.</value>
   </data>
   <data name="ExceptionUnsupportedProtocol" xml:space="preserve">
     <value>This Trezor device uses the Trezor Host Protocol (THP), which this version of the Trezor Key Provider Plugin does not support yet.
@@ -221,57 +229,86 @@ Trezor Safe 7 and other THP-only devices cannot be used to unlock the database. 
   <data name="OperationConfirmedMessage" xml:space="preserve">
     <value>Operation confirmed</value>
   </data>
+  <data name="PinCaption" xml:space="preserve">
+    <value>Enter your PIN</value>
+  </data>
+  <data name="PinKeypadHint" xml:space="preserve">
+    <value>Use the keypad layout shown on your Trezor.</value>
+  </data>
   <data name="ProgressCaption" xml:space="preserve">
-    <value>Encrypting passwords</value>
+    <value>Protecting passwords</value>
+  </data>
+  <data name="ProgressMessage" xml:space="preserve">
+    <value>The passwords are being encrypted with your Trezor. No confirmation on the device is needed.</value>
   </data>
   <data name="ProgressStatus" xml:space="preserve">
     <value>Entry {0} of {1}: {2}</value>
   </data>
   <data name="ResultNothingToDo" xml:space="preserve">
-    <value>There are no passwords to protect in this group.</value>
+    <value>This group contains no passwords that can be protected.</value>
   </data>
   <data name="ResultProtected" xml:space="preserve">
-    <value>{0} passwords are protected with the Trezor.</value>
+    <value>{0} passwords are now protected by your Trezor.</value>
+  </data>
+  <data name="ResultProtectedOne" xml:space="preserve">
+    <value>{0} password is now protected by your Trezor.</value>
   </data>
   <data name="ResultRekeyed" xml:space="preserve">
-    <value>Prompt updated for {0} entries.</value>
+    <value>Device prompt updated for {0} entries.</value>
+  </data>
+  <data name="ResultRekeyedOne" xml:space="preserve">
+    <value>Device prompt updated for {0} entry.</value>
   </data>
   <data name="ResultRekeyUnchanged" xml:space="preserve">
-    <value>The prompts already match the titles and user names.</value>
+    <value>The device prompts already match the entry titles and user names.</value>
   </data>
   <data name="ResultSkippedReferences" xml:space="preserve">
-    <value>{0} entries were skipped because their password is a field reference. Protect the entry the reference points to instead.</value>
+    <value>{0} entries were skipped because their passwords are field references. Protect the referenced entries instead.</value>
+  </data>
+  <data name="ResultSkippedReferencesOne" xml:space="preserve">
+    <value>{0} entry was skipped because its password is a field reference. Protect the referenced entry instead.</value>
   </data>
   <data name="ResultUnprotected" xml:space="preserve">
     <value>Protection removed from {0} entries.</value>
   </data>
+  <data name="ResultUnprotectedOne" xml:space="preserve">
+    <value>Protection removed from {0} entry.</value>
+  </data>
   <data name="RevealCaption" xml:space="preserve">
     <value>Decrypted password</value>
   </data>
-  <data name="RevealShow" xml:space="preserve">
-    <value>&amp;Show password</value>
+  <data name="RevealMessage" xml:space="preserve">
+    <value>Your Trezor decrypted this password. It stays protected in the database. Click ••• to show it.</value>
+  </data>
+  <data name="RevealWindowTitle" xml:space="preserve">
+    <value>Reveal Password</value>
   </data>
   <data name="SaveDeviceBusy" xml:space="preserve">
     <value>The Trezor is busy with another request.</value>
   </data>
-  <data name="TrezorConnectedMessage" xml:space="preserve">
-    <value>{0} Model {1} connection recognized</value>
-  </data>
   <data name="TrezorKeyProvider" xml:space="preserve">
     <value>Trezor Key Provider</value>
   </data>
+  <data name="TrezorModelName" xml:space="preserve">
+    <value>Trezor {0}</value>
+  </data>
   <data name="TrezorWorkingCaption" xml:space="preserve">
-    <value>Trezor is working now</value>
+    <value>Please wait</value>
   </data>
   <data name="TrezorWorkingMessage" xml:space="preserve">
-    <value>Please wait while Trezor working</value>
+    <value>Communicating with your Trezor…</value>
   </data>
   <data name="UnsavedCaption" xml:space="preserve">
     <value>Passwords not encrypted</value>
   </data>
   <data name="UnsavedMessage" xml:space="preserve">
-    <value>{0} protected passwords are plain text and could not be encrypted. Connect and unlock your Trezor, then click Retry.
+    <value>{0} protected passwords could not be encrypted because your Trezor is not available. Connect and unlock your Trezor, then click Retry.
 
-Save Anyway writes them to the file unencrypted; they are encrypted at the next save with the Trezor.</value>
+If you save anyway, these passwords are stored unencrypted until you save again with your Trezor connected.</value>
+  </data>
+  <data name="UnsavedMessageOne" xml:space="preserve">
+    <value>{0} protected password could not be encrypted because your Trezor is not available. Connect and unlock your Trezor, then click Retry.
+
+If you save anyway, this password is stored unencrypted until you save again with your Trezor connected.</value>
   </data>
 </root>

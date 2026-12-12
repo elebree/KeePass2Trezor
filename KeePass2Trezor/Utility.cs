@@ -13,5 +13,13 @@ namespace KeePass2Trezor
                 return Image.FromStream(ms, true);
             }
         }
+
+        /// <summary>
+        /// Format a text about a number of things, with the singular wording for one and the plural for any other count.
+        /// </summary>
+        internal static string FormatCount(int count, string one, string other)
+        {
+            return string.Format(count == 1 ? one : other, count);
+        }
     }
 }
