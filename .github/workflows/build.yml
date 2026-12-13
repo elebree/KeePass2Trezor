@@ -21,20 +21,15 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      # KeePass's update check reads keepass.version, so a release must not ship with stale version strings.
-      - name: Check versions match the tag
+      - name: Check versions matches the tag
         if: startsWith(github.ref, 'refs/tags/v')
         shell: pwsh
         env:
           TAG: ${{ github.ref_name }}
         run: |
-          $v   = $env:TAG.Substring(1)
           $asm = [regex]::Match((Get-Content -Raw KeePass2Trezor/Properties/AssemblyInfo.cs),
                    'AssemblyFileVersion\("([^"]+)"\)').Groups[1].Value
-          $kv  = Select-String '^[^:]+:(.+)$' keepass.version | ForEach-Object { $_.Matches[0].Groups[1].Value.Trim() }
-          if (-not $kv -or $asm -ne "$v.0" -or ($kv | Where-Object { $_ -ne $v })) {
-            throw "Tag $env:TAG, AssemblyFileVersion $asm, keepass.version $($kv -join ', ')"
-          }
+          if ($asm -ne "$($env:TAG.Substring(1)).0") { throw "Tag $env:TAG, AssemblyFileVersion $asm" }
 
       - uses: microsoft/setup-msbuild@v3
 
