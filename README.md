@@ -16,7 +16,7 @@ It supports ```Trezor One```, ```Model T```, ```Safe 3``` and ```Safe 5``` on Wi
 
 > [!NOTE]
 > ```Trezor Safe 7``` is **not supported yet**. It communicates exclusively over the Trezor Host Protocol (THP), which replaces the legacy wire protocol this plugin uses.
-<img align="right" width="300" height="300" alt="Using Trezor Hardware Wallet as key provider for KeePass 2.x" src="images/kp2t_animation_new.gif">
+<img align="right" width="300" height="300" alt="Using Trezor Hardware Wallet as key provider for KeePass 2.x" src="images/kp2t_animation.gif">
 
 ## Features
 
