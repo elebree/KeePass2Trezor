@@ -1,7 +1,7 @@
 <p align="center"><img src="images/kp2t_logo.svg" alt="Keepass2Trezor" height="60"/></p>
 
 <h1 align="center">KeePass2Trezor</h1>
-<p align="center">Less clicks, more security.</p>
+<p align="center">Fewer clicks, more security.</p>
 
 <p align="center">
   <a href="../../actions/workflows/build.yml"><img src="../../actions/workflows/build.yml/badge.svg?color=gray" alt="Build Status"/></a>
@@ -16,22 +16,21 @@ It supports ```Trezor One```, ```Model T```, ```Safe 3``` and ```Safe 5``` on Wi
 
 > [!NOTE]
 > ```Trezor Safe 7``` is **not supported yet**. It communicates exclusively over the Trezor Host Protocol (THP), which replaces the legacy wire protocol this plugin uses.
-<img align="right" width="300" height="300" alt="Using Trezor Hardware Wallet as key provider for KeePass 2.x" src="images/kp2t_animation.gif">
+<img align="right" width="300" height="300" alt="Using Trezor Hardware Wallet as key provider for KeePass 2.x" src="images/kp2t_animation_new.gif">
 
 ## Features
 
 - **Secure Encryption:** Your KeePass database is securely encrypted using your personal Trezor device.
 - **Simple Unlock:** Unlock your password manager with a single click on your Trezor button.
-- **Recovery Seed:** Use a recovery seed to regain access to your passwords.
+- **Recovery Seed:** A Trezor restored from your recovery seed gives you access to your passwords again. The plugin uses the standard wallet, so no passphrase is involved.
 - **Optional Master Password:** Can be used with or without a master password.
 - **Per-Entry Protection:** Encrypt individual passwords with the Trezor, so that each use needs a press of its button. Works with any master key.
-
 ## How to Use
 
 1. Download **KeePass2Trezor.dll** from the [latest release](../../releases).
 2. Copy the DLL to the **Plugins** folder of your [KeePass 2.x](https://keepass.info/) installation.
 3. Create a new database, selecting **Trezor Key Provider** in the **Key file/provider** field.
-4. Follow the instructions, unlock your Trezor if necessary, and confirm decryption of the key by pressing the button on the device.
+4. Follow the instructions in the dialog: enter the PIN if the Trezor asks for it, then confirm decryption of the key by pressing the button on the device.
 
 ### Linux Users
 
@@ -40,8 +39,8 @@ While the plugin works on Linux, additional steps are required:
 1. **Configure udev rules:**
    - Follow the [udev rules configuration guide](https://trezor.io/learn/a/udev-rules) to establish communication with Trezor devices.
 
-2. **Install `mono-develop` package:**
-   - Ensure that the `mono-develop` package is installed, as the plugin relies on netstandard2.0, which is included with it.
+2. **Install `mono-devel` package:**
+   - Ensure that the `mono-devel` package is installed, as the plugin relies on netstandard2.0, which is included with it.
 
 3. **Check `libusb-1.0` installation:**
    - Verify the installation of `libusb-1.0-0`. If **KeePass2Trezor** still hangs with the message _"Connect your Trezor device"_ even with libusb installed, consider either creating a symlink [according to this instruction](https://github.com/LibUsbDotNet/LibUsbDotNet?tab=readme-ov-file#linux-users) or install `libusb-1.0-dev` package to address the issue.
@@ -58,6 +57,7 @@ The master key protects the database file. Once the database is unlocked, every 
 - Right-click an entry and choose **Trezor > Protect Password**. No confirmation is needed on the device.
 - Right-click a group and choose **Protect All Passwords with Trezor** to protect every entry in it and its subgroups.
 - The password field then holds a placeholder such as `{TREZOR:AQ5V...}`. Passwords in the entry history are protected too.
+- To see which entries are protected, turn on the **Trezor** column in **View > Configure Columns**. It shows a lock for each protected entry.
 
 **Use them**
 
@@ -68,7 +68,7 @@ Copy, drag, auto-type and open URLs as usual. The Trezor shows the entry, for ex
 - Type a new password in the entry dialog as usual. It is encrypted again when you click **OK**.
 - Before the database is saved, any protected password that holds plain text is encrypted again, whatever changed it: a browser plugin, an import or a synchronization. If the Trezor is not connected, KeePass asks whether to **Retry**, **Save Anyway** (the passwords are saved unencrypted until the next save with the Trezor) or **Cancel Save**.
 - **Trezor > Reveal Password...** shows a password after confirmation.
-- **Trezor > Update Prompt on Device** encrypts a password again after you rename the entry, so the device shows the new title.
+- **Trezor > Update Prompt on Device** encrypts a password again after you change the entry's title or user name, so the device shows the new ones.
 - **Trezor > Remove Protection** decrypts the password back into the entry. It needs one confirmation per entry, and so does moving to a password manager without this plugin.
 
 **Limitations**
@@ -100,13 +100,15 @@ Copy, drag, auto-type and open URLs as usual. The Trezor shows the entry, for ex
 
 ## Technical Details
 
-**KeePass2Trezor** is a _key provider plugin_ for the KeePass 2.x password manager. It uses a similar approach to derive the master key as the [Trezor Password Manager](https://trezor.io/passwords/) described in the [SLIP-0016](https://github.com/satoshilabs/slips/blob/master/slip-0016.md) document.
+**KeePass2Trezor** is a _key provider plugin_ for the KeePass 2.x password manager. It derives the master key the way the discontinued Trezor Password Manager did, as described in [SLIP-0016](https://github.com/satoshilabs/slips/blob/master/slip-0016.md): the Trezor encrypts a fixed value with a key derived from its seed, and only after you confirm on the device. The text the device shows contains a random key ID, which is stored unencrypted in the database file.
+
+Per-entry protection encrypts each password with its own random key (AES-256-CBC with HMAC-SHA256). The Trezor encrypts that key for the entry's prompt without asking, and decrypts it only after you confirm.
 
 ## Contribution
 
-🌱 Contributions are welcome! If you have any ideas, suggestions, or bug reports, please open an issue or submit a pull request.
+🌱 Contributions are welcome. If you have ideas, suggestions or bug reports, please open an issue or submit a pull request.
 
-If you feel like spreading some digital love, here are a couple of wallets for your crypto spare change:
+If you would like to support the project, you can donate to these wallets:
 
 🪙 Bitcoin: ```bc1qrf697vnj424jqaam7fx0fygdl5gvflaxex9pph```  
 💎 Ethereum: ```0x288CFF4732f098d55909d815D4487eD46B100CAE``` 
