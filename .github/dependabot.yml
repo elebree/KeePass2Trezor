@@ -1,0 +1,8 @@
+version: 2
+updates:
+  # GitHub Actions only. NuGet is left out on purpose: Device.Net and Trezor.Net upgrades can silently
+  # break EventLogger's log parsing and the MELA alias, so they are done by hand.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

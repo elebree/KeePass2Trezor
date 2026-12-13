@@ -2,62 +2,73 @@ name: build
 
 on:
   push:
-    tags:
-      - v*
+    branches: [master]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
 
 jobs:
   build:
     runs-on: windows-latest
+    timeout-minutes: 20
     steps:
-    - name: Checkout code
-      uses: actions/checkout@v2
+      - uses: actions/checkout@v7
 
-    - name: Setup MSBuild
-      uses: microsoft/setup-msbuild@v1.0.2
+      # KeePass's update check reads keepass.version, so a release must not ship with stale version strings.
+      - name: Check versions match the tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          $v   = $env:TAG.Substring(1)
+          $asm = [regex]::Match((Get-Content -Raw KeePass2Trezor/Properties/AssemblyInfo.cs),
+                   'AssemblyFileVersion\("([^"]+)"\)').Groups[1].Value
+          $kv  = Select-String '^[^:]+:(.+)$' keepass.version | ForEach-Object { $_.Matches[0].Groups[1].Value.Trim() }
+          if (-not $kv -or $asm -ne "$v.0" -or ($kv | Where-Object { $_ -ne $v })) {
+            throw "Tag $env:TAG, AssemblyFileVersion $asm, keepass.version $($kv -join ', ')"
+          }
 
-    - name: Restore NuGet packages
-      run: nuget restore
+      - uses: microsoft/setup-msbuild@v3
 
-    - name: Build solution
-      run: msbuild /p:Configuration=Release /p:Platform="Any CPU" KeePass2Trezor.sln
+      - name: Build
+        run: msbuild -restore -m /p:Configuration=Release /p:Platform="Any CPU" KeePass2Trezor.sln
 
-    - name: Archive artifacts
-      run: 7z a KeePass2Trezor.zip .\bin\Release\Plugins\KeePass2Trezor.dll README.md LICENSE
+      - name: Test (against the ILRepack-merged DLL)
+        shell: pwsh
+        run: |
+          $vstest = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -find '**\TestPlatform\vstest.console.exe' | Select-Object -First 1
+          & $vstest KeePass2Trezor.Tests\bin\Release\net462\KeePass2Trezor.Tests.dll --logger:trx
 
-    - name: Publish artifact
-      uses: actions/upload-artifact@v4
-      with:
-        name: KeePass2Trezor
-        path: KeePass2Trezor.zip
+      - name: Package
+        run: 7z a KeePass2Trezor.zip .\bin\Release\Plugins\KeePass2Trezor.dll README.md LICENSE
 
-  deploy:
+      - uses: actions/upload-artifact@v7
+        with:
+          name: KeePass2Trezor
+          path: KeePass2Trezor.zip
+
+  # A separate job, so that write access stays out of the job that runs NuGet packages and downloads KeePass.
+  release:
     needs: build
-    runs-on: windows-latest
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
-    - name: Download artifact
-      uses: actions/download-artifact@v4.1.7
-      with:
-        name: KeePass2Trezor
-        path: .
+      - uses: actions/download-artifact@v8
+        with:
+          name: KeePass2Trezor
 
-    - name: Create GitHub Release
-      id: create_release
-      uses: actions/create-release@v1
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      with:
-        tag_name: ${{ github.ref }}
-        release_name: ${{ github.ref }}
-        body: 'KeePass2Trezor release'
-        draft: true
-
-    - name: Upload Release Asset
-      id: upload-release-asset
-      uses: actions/upload-release-asset@v1
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      with:
-        upload_url: ${{ steps.create_release.outputs.upload_url }}
-        asset_path: KeePass2Trezor.zip
-        asset_name: KeePass2Trezor.zip
-        asset_content_type: application/zip
+      - name: Create draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: gh release create "$TAG" KeePass2Trezor.zip --repo "$GITHUB_REPOSITORY" --draft --title "$TAG" --generate-notes
